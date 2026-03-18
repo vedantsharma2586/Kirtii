@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hey Kirtii</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root{
+      --bg:#f6f1e8;
+      --card:#fcfaf7;
+      --ink:#4b3540;
+      --muted:#7c6169;
+      --btn-grad: linear-gradient(135deg, #ffc1ce 0%, #d9ceff 100%);
+      --btn-alt: linear-gradient(135deg, #ffd7c2 0%, #ffb8e0 100%);
+      --shadow: 0 18px 40px -18px rgba(55,25,34,.35), 0 4px 12px rgba(55,25,34,.12);
+      --ease: cubic-bezier(.2,.7,.2,1);
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100svh; margin:0; overflow:hidden; overscroll-behavior:none; touch-action:none; }
+    body{ background:var(--bg); color:var(--ink); font-family:'Quicksand', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+    /* Background */
+    .ambient{ position:fixed; inset:0; z-index:-1; pointer-events:none; }
+    .g{ position:absolute; width:55vmax; height:55vmax; border-radius:50%; filter:blur(90px); opacity:.65; }
+    .g.a{ left:-18vmax; top:20vmax; background:#ffd6df; }
+    .g.b{ right:-16vmax; bottom:-12vmax; background:#e3deff; }
+    .g.c{ right:10vmax; top:-14vmax; background:#fff0d9; }
+    .hearts{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+    .hearts span{ position:absolute; font-size:clamp(16px,2.2vw,24px); opacity:.18; animation:floatUp linear infinite; filter:blur(.3px); }
+    @keyframes floatUp{ 0%{ transform:translateY(8vh) scale(.9); opacity:0 } 15%{opacity:.22} 100%{ transform:translateY(-110vh) scale(1); opacity:0} }
+
+    /* Screens */
+    main{ position:relative; z-index:1; }
+    section{ position:fixed; inset:0; display:grid; place-items:center; padding:clamp(10px,3vw,40px); opacity:0; transform:translateY(16px); transition:opacity .55s var(--ease), transform .55s var(--ease); pointer-events:none; }
+    section.active{ opacity:1; transform:none; pointer-events:auto; }
+
+    /* Card */
+    .card{ width:min(100%,860px); background:var(--card); border-radius:clamp(16px,3vw,24px); box-shadow:10px 10px 28px rgba(110,90,90,.18), -10px -10px 28px rgba(255,255,255,.75); padding:clamp(14px,4vw,32px); position:relative; overflow:hidden; max-height:92svh; display:flex; flex-direction:column; }
+    h1,h2,h3{ font-family:'Dancing Script', cursive; font-weight:600; line-height:1.1; margin:0 0 .4rem 0; }
+    h1{ font-size:clamp(28px,6vw,52px) }
+    h2{ font-size:clamp(24px,5vw,40px) }
+    p{ margin:.3rem 0 .8rem; color:var(--muted); font-size:clamp(14px,2.2vw,18px); line-height:1.5; }
+
+    .illustration{ background:linear-gradient(180deg,#ffd9e5 0%,#ffeaf2 100%); border-radius:clamp(12px,2.4vw,18px); height:clamp(110px,26vw,200px); display:grid; place-items:center; margin-bottom:10px; box-shadow:inset 0 -8px 22px rgba(255,130,170,.12); flex-shrink:0; }
+    .kawaii{ font-size:clamp(52px,13vw,110px); filter:drop-shadow(0 6px 10px rgba(80,50,60,.12)); }
+
+    /* Buttons */
+    .actions{ display:flex; gap:10px; justify-content:center; margin-top:auto; padding-top:10px; flex-shrink:0; }
+    .btn{ border:0; cursor:pointer; color:#3f2a31; font-weight:700; padding:12px 20px; border-radius:999px; background:var(--btn-grad); box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.6); transition:transform .2s var(--ease); font-size:15px; }
+    .btn.secondary{ background:var(--btn-alt) }
+    .btn:active{ transform:translateY(1px) scale(.98) }
+    .btn:disabled{ opacity:.5; cursor:not-allowed; }
+
+    /* Music */
+    .topbar{ position:fixed; top:12px; right:12px; z-index:10; display:flex; gap:8px; }
+    .icon-btn{ border:0; background:var(--card); border-radius:999px; padding:8px 12px; box-shadow:var(--shadow); cursor:pointer; display:flex; align-items:center; gap:8px; color:var(--ink); font-weight:700; font-size:13px; }
+    .icon-btn .dot{ width:8px; height:8px; border-radius:50%; background:#d66; box-shadow:0 0 8px #d66; }
+    .muted .dot{ background:#aaa; box-shadow:none; }
+
+    /* Pills */
+    .pill-list{ display:grid; gap:12px; margin:10px 0; overflow-y:auto; }
+    .pill{ background:linear-gradient(180deg,#ffd9c9 0%,#ffc7e9 100%); border-radius:18px; padding:16px; text-align:center; box-shadow:var(--shadow); cursor:pointer; transition:transform .2s var(--ease); }
+    .pill .heart{ font-size:22px; opacity:.85; margin-bottom:4px; display:block; }
+    .pill .msg{ max-height:0; overflow:hidden; transition:max-height .45s var(--ease); font-size:15px; color:var(--ink); }
+    .pill[aria-expanded="true"]{ background:linear-gradient(180deg,#ffe8e0 0%,#ebe0ff 100%); }
+    .pill[aria-expanded="true"] .msg{ max-height:160px; padding-top:6px; }
+
+    /* Gallery Grids */
+    .gallery{ display:grid; gap:8px; grid-template-columns:repeat(3,1fr); overflow-y:auto; padding-right:4px; margin:8px 0; }
+    .tile{ aspect-ratio:1; border-radius:14px; overflow:hidden; box-shadow:var(--shadow); opacity:0; transform:translateY(10px); transition:opacity .5s var(--ease), transform .5s var(--ease); background:#eee; }
+    .tile.show{ opacity:1; transform:none; }
+    .tile img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+    /* Big Photo Story Slide */
+    .photo-story{ display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:center; }
+    @media (max-width:640px){ .photo-story{ grid-template-columns:1fr; } }
+    .big-photo{ aspect-ratio:1; border-radius:16px; overflow:hidden; box-shadow:var(--shadow); background:#eee; }
+    .big-photo img{ width:100%; height:100%; object-fit:cover; }
+    .story-text{ font-size:clamp(15px,2.2vw,18px); color:var(--muted); }
+
+    /* Reveal */
+    .reveal{ position:relative; border-radius:18px; overflow:hidden; box-shadow:var(--shadow); background:#fff; min-height:180px; margin-top:6px; }
+    .cover{ position:absolute; inset:0; display:grid; place-items:center; background:linear-gradient(180deg,#fbe1eb 0%,#fff 100%); transition:transform .8s var(--ease); cursor:pointer; }
+    .reveal.open .cover{ transform:translateY(100%); }
+    .inner{ padding:18px; }
+
+    .foot{ text-align:center; opacity:.6; font-size:12px; margin-top:8px; }
+
+    /* Scrollbar hide for internal scrolling */
+    .hide-scroll::-webkit-scrollbar{ display:none; }
+    .hide-scroll{ -ms-overflow-style:none; scrollbar-width:none; }
+
+    @media (max-width:700px){ 
+      .gallery{ grid-template-columns:repeat(2,1fr); } 
+      .card{ padding:14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient" aria-hidden="true">
+    <div class="g a"></div><div class="g b"></div><div class="g c"></div>
+  </div>
+  <div class="hearts" aria-hidden="true"></div>
+
+  <div class="topbar">
+    <button id="musicBtn" class="icon-btn muted" aria-pressed="false"><span class="dot"></span>Music</button>
+  </div>
+  <audio id="bgm" loop preload="auto" src="assets/music.mp3"></audio>
+
+  <main>
+    <!-- S1: Intro -->
+    <section id="s1" class="active" aria-hidden="false">
+      <div class="card">
+        <div class="illustration"><div class="kawaii">૮₍｡ᵔ ᵕ ᵔ｡₎ა</div></div>
+        <h1>Hey Kirtii 💛</h1>
+        <p>This is a small place I made just for you. Take your time.</p>
+        <div class="actions">
+          <button class="btn" data-goto="s2">Continue →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- S2: Reminders -->
+    <section id="s2" aria-hidden="true">
+      <div class="card">
+        <h2>Little reminders…</h2>
+        <p>Tap to open each one</p>
+        <div class="pill-list hide-scroll">
+          <div class="pill" role="button" tabindex="0" aria-expanded="false">
+            <span class="heart">🧡</span>
+            <div class="msg">You are allowed to feel sad and still be absolutely radiant.</div>
+          </div>
+          <div class="pill" role="button" tabindex="0" aria-expanded="false" style="background:linear-gradient(180deg,#ffd3f0 0%,#e6d8ff 100%)">
+            <span class="heart">💗</span>
+            <div class="msg">Your laugh, your kindness, your fire—none of that left with anyone else.</div>
+          </div>
+          <div class="pill" role="button" tabindex="0" aria-expanded="false" style="background:linear-gradient(180deg,#e8dbff 0%,#d9c8ff 100%)">
+            <span class="heart">💜</span>
+            <div class="msg">I’m here. For boba, bad movies, or just quiet company.</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" data-goto="s3" id="toS3" disabled>Open when ready →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- S3: Memory Lane (Big photo + story) -->
+    <section id="s3" aria-hidden="true">
+      <div class="card">
+        <h2>A memory that matters</h2>
+        <div class="photo-story hide-scroll" style="overflow-y:auto;">
+          <div class="big-photo">
+            <!-- Replace with a meaningful photo of her/you two -->
+            <img src="assets/photos/memory1.jpg" alt="Special memory" />
+          </div>
+          <div class="story-text">
+            <p>Remember this day? The world felt light and silly. That version of you is still there—waiting for you when you're ready.</p>
+            <p>Breakups are just chapters, not the whole book.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" data-goto="s2">← Back</button>
+          <button class="btn" data-goto="s4">Gallery 1 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- S4: Gallery 1 (6 photos) -->
+    <section id="s4" aria-hidden="true">
+      <div class="card">
+        <h2>Beautiful moments</h2>
+        <div class="gallery hide-scroll">
+          <div class="tile"><img src="assets/photos/pic1.png" alt="Memory 1" /></div>
+          <div class="tile"><img src="assets/photos/pic2.png" alt="Memory 2" /></div>
+          <div class="tile"><img src="assets/photos/pic3.png" alt="Memory 3" /></div>
+          <div class="tile"><img src="assets/photos/pic4.png" alt="Memory 4" /></div>
+          <div class="tile"><img src="assets/photos/pic5.png" alt="Memory 5" /></div>
+          <div class="tile"><img src="assets/photos/pic6.png" alt="Memory 6" /></div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" data-goto="s3">← Back</button>
+          <button class="btn" data-goto="s5">More photos →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- S5: Gallery 2 (6 more photos) -->
+    <section id="s5" aria-hidden="true">
+      <div class="card">
+        <h2>More of you being you</h2>
+        <div class="gallery hide-scroll">
+          <div class="tile"><img src="assets/photos/pic7.png" alt="Memory 7" /></div>
+          <div class="tile"><img src="assets/photos/pic8.png" alt="Memory 8" /></div>
+          <div class="tile"><img src="assets/photos/pic9.png" alt="Memory 9" /></div>
+          <div class="tile"><img src="assets/photos/pic10.png" alt="Memory 10" /></div>
+          <div class="tile"><img src="assets/photos/pic11.png" alt="Memory 11" /></div>
+          <div class="tile"><img src="assets/photos/pic12.png" alt="Memory 12" /></div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" data-goto="s4">← Back</button>
+          <button class="btn" data-goto="s6">Final message →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- S6: Final Reveal -->
+    <section id="s6" aria-hidden="true">
+      <div class="card">
+        <h2>For you, Kirtii…</h2>
+        <div class="reveal" id="reveal">
+          <div class="cover"><p>↓ Tap to reveal ↓</p></div>
+          <div class="inner">
+            <h1>You’ve got this</h1>
+            <p>
+              Your heart is gentle and brave. This chapter hurts now, but it’s not your whole story.
+              Take small steps, breathe, and lean on me whenever you need. I believe in you—
+              today, tomorrow, always. Let’s find new little joys together. 🌷
+            </p>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" data-goto="s5">← Back</button>
+          <button class="btn" data-goto="s1">Back to start</button>
+        </div>
+        <div class="foot">Made with love and pastel sunshine ✨</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Floating hearts
+    const hearts = document.querySelector('.hearts');
+    Array.from({length:20}).forEach(()=>{
+      const s = document.createElement('span');
+      s.textContent = ['❤','♡','♥'][Math.floor(Math.random()*3)];
+      s.style.left = (Math.random()*100)+'vw';
+      s.style.bottom = (-10 - Math.random()*60) + 'vh';
+      s.style.animationDuration = (10 + Math.random()*16) + 's';
+      s.style.animationDelay = (Math.random()*10) + 's';
+      hearts.appendChild(s);
+    });
+
+    // Prevent page scroll
+    window.addEventListener('wheel', e=>e.preventDefault(), {passive:false});
+    window.addEventListener('touchmove', e=>e.preventDefault(), {passive:false});
+
+    const sections = [...document.querySelectorAll('section')];
+    const byId = id => document.getElementById(id);
+
+    function setActive(id){
+      sections.forEach(s=>{
+        const on = s.id === id;
+        s.classList.toggle('active', on);
+        s.setAttribute('aria-hidden', String(!on));
+      });
+      
+      // Stagger fade gallery tiles if entering s4 or s5
+      if(id==='s4') animateTiles('#s4');
+      if(id==='s5') animateTiles('#s5');
+      
+      tryPlayMusic();
+    }
+
+    document.addEventListener('click', e=>{
+      const btn = e.target.closest('[data-goto]');
+      if(!btn) return;
+      setActive(btn.getAttribute('data-goto'));
+    });
+
+    // Pills logic for S2
+    const pills = document.querySelectorAll('#s2 .pill');
+    const btnS3 = document.getElementById('toS3');
+    pills.forEach(p=>{
+      const toggle = ()=>{
+        p.setAttribute('aria-expanded', p.getAttribute('aria-expanded')!=='true');
+        checkPills();
+      };
+      p.addEventListener('click', toggle);
+      p.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+    });
+    function checkPills(){
+      const all = [...pills].every(p=>p.getAttribute('aria-expanded')==='true');
+      btnS3.disabled = !all;
+      btnS3.textContent = all ? 'Open when ready →' : 'Open all hearts first →';
+    }
+
+    // Gallery fade-in animation
+    function animateTiles(sectionSelector){
+      const tiles = document.querySelectorAll(`${sectionSelector} .tile`);
+      tiles.forEach(t=>t.classList.remove('show'));
+      tiles.forEach((t,i)=> setTimeout(()=>t.classList.add('show'), i*80));
+    }
+
+    // Reveal tap
+    const reveal = document.getElementById('reveal');
+    reveal.addEventListener('click', ()=>reveal.classList.toggle('open'));
+
+    // Music
+    const musicBtn = document.getElementById('musicBtn');
+    const audio = document.getElementById('bgm');
+    musicBtn.addEventListener('click', async ()=>{
+      if(audio.paused){
+        await audio.play().catch(()=>{});
+        musicBtn.classList.remove('muted');
+        musicBtn.setAttribute('aria-pressed','true');
+      }else{
+        audio.pause();
+        musicBtn.classList.add('muted');
+        musicBtn.setAttribute('aria-pressed','false');
+      }
+    });
+    let tried = false;
+    function tryPlayMusic(){
+      if(tried) return; tried = true;
+      audio.volume = 0.35;
+      audio.play().then(()=>{
+        musicBtn.classList.remove('muted');
+        musicBtn.setAttribute('aria-pressed','true');
+      }).catch(()=>{});
+    }
+  </script>
+</body>
+</html>
